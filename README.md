@@ -1,14 +1,14 @@
 # Churn en plataformas digitales: análisis e informe EV09
 
-Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarrollo de Software, ficha 3223873) sobre el **análisis y la predicción de la cancelación de suscripciones (churn)**.
+Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarrollo de Software, ficha 3223873) sobre el **análisis descriptivo de patrones asociados con la cancelación de suscripciones (churn)**.
 
 **Aprendiz:** Nicolás Muñoz Hernández · CTMA – SENA, Regional Antioquia
 
 ## Pregunta analítica
 
-¿Qué patrones de interacción, frecuencia de uso y nivel de soporte técnico en los primeros 30 días permiten predecir el riesgo de cancelación?
+¿Qué patrones de interacción, frecuencia de uso y soporte se asocian con el churn en los dos datasets disponibles?
 
-> Ningún dataset trae una ventana de 30 días (lo comprobó el diagnóstico de calidad), así que el análisis usa el comportamiento acumulado: uso, inicios de sesión, tickets y llamadas de soporte, y fallos de pago.
+> Los datasets no ofrecen una ventana temporal uniforme para los primeros 30 días. Por ello, el análisis describe las variables disponibles de uso, recencia, tickets, llamadas de soporte y fallos de pago, sin afirmar capacidad predictiva.
 
 ## Resultados principales de EV09
 
@@ -16,7 +16,7 @@ Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarro
 - **Recencia:** el 66,0 % de los clientes con 30 a 60 días desde el último inicio canceló, frente a 41,9 % con 0 a 14 días.
 - **Tickets y pagos:** el 65,3 % con 6 a 8 tickets canceló; el 66,1 % con 2 a 5 fallos de pago canceló, frente a 39,9 % con 0 a 1 fallos.
 - **Telco:** el 50,7 % con 4 o más llamadas al servicio canceló, frente a 10,9 % y 11,0 % en los grupos de 0 a 1 y 2 a 3 llamadas.
-- Los resultados son asociaciones descriptivas. No se demuestra causalidad, predicción ni una ventana real de primeros 30 días.
+- Los resultados son asociaciones descriptivas: no establecen causalidad ni corresponden a un modelo predictivo validado. Los datos tampoco permiten medir una ventana uniforme de los primeros 30 días.
 
 ![Uso semanal](reports/figures/subscription_weekly_usage_histogram.png)
 
@@ -26,8 +26,8 @@ Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarro
 
 | Dataset | Archivo | Filas | Columnas | Fuente |
 |---|---|---|---|---|
-| Suscripción (SaaS, sintético) | `data/raw/customer_subscription_churn_usage_patterns.csv` | 2.800 | 10 | Google Dataset Search |
-| Telco (telecomunicaciones) | `data/raw/churn.csv` | 4.250 | 21 | Kaggle / BigQuery |
+| Suscripción (SaaS, sintético) | `data/raw/customer_subscription_churn_usage_patterns.csv` | 2.800 | 10 | [Kaggle: Customer Subscription Churn and Usage Patterns](https://www.kaggle.com/datasets/jayjoshi37/customer-subscription-churn-and-usage-patterns) |
+| Telco (telecomunicaciones) | `data/raw/churn.csv` | 4.250 | 21 | [Kaggle Notebook: Telco Customer Churn Prediction](https://www.kaggle.com/code/mustafaoz158/telco-customer-churn-prediction) |
 
 Los archivos originales se conservan **sin modificar** en `data/raw/`.
 
@@ -36,6 +36,7 @@ Los archivos originales se conservan **sin modificar** en `data/raw/`.
 ```
 proyecto-churn/
 ├── README.md
+├── prompts.md                # bitácora de prompts EV09
 ├── .gitignore
 ├── requirements.txt
 ├── data/
@@ -47,8 +48,12 @@ proyecto-churn/
 │   └── analytical_report.ipynb   # análisis EV09 y visualizaciones
 ├── docs/
 │   └── sustentacion_EV09.md      # guion de preparación
+├── scripts/
+│   ├── generate_ev09_outputs.py  # genera cuaderno, diccionario e informe
+│   └── generate_presentation.py  # genera las diapositivas
 └── reports/
     ├── data_quality.md           # informe del diagnóstico (actividad anterior)
+    ├── data_dictionary.md        # diccionario completo de datos EV09
     ├── analytical_report.md      # informe analítico EV09
     ├── analytical_report.pdf     # versión PDF del informe
     ├── EV09_sustentacion.pptx    # presentación de sustentación
@@ -65,9 +70,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Después abre `notebooks/analytical_report.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno lee `data/processed/` y genera análisis y resultados reproducibles. Para regenerar los artefactos EV09 también puede ejecutarse `python scripts/generate_ev09_outputs.py`.
+Después abre `notebooks/analytical_report.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno carga los Parquet procesados, calcula resultados y exporta ocho visualizaciones a `reports/figures/`. Para regenerar el cuaderno, diccionario, informe Markdown y PDF con figuras incrustadas, ejecuta `python scripts/generate_ev09_outputs.py`. Para regenerar las diapositivas, ejecuta `python scripts/generate_presentation.py`.
 
-El informe detallado está en [reports/analytical_report.md](reports/analytical_report.md), su PDF en [reports/analytical_report.pdf](reports/analytical_report.pdf), la presentación en [reports/EV09_sustentacion.pptx](reports/EV09_sustentacion.pptx) y la bitácora de prompts en [prompts.md](prompts.md).
+El informe detallado está en [reports/analytical_report.md](reports/analytical_report.md), su PDF en [reports/analytical_report.pdf](reports/analytical_report.pdf), el diccionario en [reports/data_dictionary.md](reports/data_dictionary.md), la presentación en [reports/EV09_sustentacion.pptx](reports/EV09_sustentacion.pptx) y la bitácora de prompts en [prompts.md](prompts.md).
 
 ## Transformaciones realizadas
 
@@ -114,7 +119,7 @@ Parquet conserva los tipos (fechas, categorías); el CSV sirve para consulta rá
 
 ## Limitaciones
 
-- No hay ventana de 30 días en los datos.
+- No existe una ventana temporal uniforme para analizar los primeros 30 días.
 - El dataset de suscripción es sintético, y en él `tenure_months` no es coherente con `signup_date`.
 - Los indicadores muestran asociación, no causalidad, y los umbrales de riesgo se eligieron observando los mismos datos.
 

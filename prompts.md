@@ -1,654 +1,241 @@
-# Bitácora de prompts â€“ Proyecto final de ciencia de datos
+# Bitácora de prompts — EV09
 
-**Evidencia:** GA1-220501094-01-AA1-EV09 â€“ Proyecto final: informe analítico de la idea de proyecto de ciencia de datos
+**Evidencia:** GA1-220501094-01-AA1-EV09  
+**Aprendiz:** Nicolás Muñoz Hernández · **Ficha:** 3223873  
+**Proyecto:** Churn en plataformas digitales  
+**Repositorio:** https://github.com/nicolasmunosh/proyecto-churn
 
-> Esta bitácora contiene prompts preparados y los prompts que apoyaron la generación de los artefactos EV09. Los campos que todavía no correspondan a una conversación real deben completarse cuando se conserve la evidencia completa.
+> P01–P11 son prompts literales enviados en esta conversación. Las evidencias y verificaciones enlazan los artefactos revisados.
+
+## 0. Catálogo de técnicas de prompting
+
+| Técnica del catálogo | Prompts que la incluyen |
+|---|---|
+| Zero-shot | P01 y P04 |
+| Few-shot | P07, con un ejemplo de hallazgo como patrón de redacción |
+| Rol o persona | P01, P04 y P10 |
+| Contexto estructurado | P01–P11 |
+| Formato de salida | P01–P10 |
+| Delimitadores | P11 |
+| Restricciones | P01–P11 |
+| Cadena de pensamiento (paso a paso) | P09 |
+| Descomposición o encadenamiento de prompts | P05 y P10 |
+| Refinamiento iterativo | P08 y P10 |
+| Autoverificación o crítica | P02–P11 |
+| Generación de alternativas | P06 |
 
 ## Ficha del proyecto
 
-| Campo                   | Registro                                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aprendiz                | Nicolás Muñoz Hernández                                                                                                                           |
-| Ficha                   | 3223873                                                                                                                                              |
-| Nombre del proyecto     | Churn en plataformas digitales                                                                                                                       |
-| Pregunta analítica     | ¿Qué patrones de interacción, frecuencia de uso y nivel de soporte técnico en los primeros 30 días permiten predecir el riesgo de cancelación? |
-| URL del repositorio     | `https://github.com/nicolasmunosh/proyecto-churn`                                                                                                    |
-| Asistentes de IA usados | Copilot SDK en VS Code; completar el modelo exacto utilizado                                                                                         |
-
-## Catalogo de tecnicas utilizadas
-
-Las técnicas se registran con los nombres definidos en la actividad: **Rol o persona, Contexto estructurado, Formato de salida, Restricciones, Descomposición o encadenamiento de prompts, Refinamiento iterativo, Autoverificación, Generación de alternativas, Few-shot, Delimitadores y Zero-shot**.
-
----
+| Campo | Registro |
+|---|---|
+| Aprendiz | Nicolás Muñoz Hernández |
+| Ficha | 3223873 |
+| Proyecto | Churn en plataformas digitales |
+| Pregunta analítica reformulada | ¿Qué patrones de interacción, frecuencia de uso y soporte se asocian con el churn en los dos datasets disponibles? |
+| Tipo de análisis | Descriptivo |
+| Asistente y modelo de esta revisión | Copilot SDK en VS Code · `gpt-6-luna` |
+| Alcance | Los datos no ofrecen una ventana uniforme de 30 días y no se entrenó ni validó un modelo predictivo. |
 
 ## 1. Planteamiento: pregunta analítica y subpreguntas
 
-**Prompt 1**
+**Técnica(s) identificadas:** Zero-shot; rol o persona; contexto estructurado; formato de salida; restricciones.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Ajustar la pregunta a lo que realmente permiten responder los datasets y proponer subpreguntas medibles.
 
-| Campo                   | Registro                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| Herramienta y versionn  | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar           |
-| Tecnica(s) de prompting | Rol o persona, contexto estructurado, formato de salida, restricciones                 |
-| Objetivo del prompt     | Revisar la pregunta principal y convertirla en subpreguntas medibles                   |
-| Evidencia del resultado | `reports/analytical_report.md`, secciones 3 y 7, y `notebooks/analytical_report.ipynb` |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como analista de datos senior especializado en retención de clientes.
-
-Mi proyecto analiza cancelación de suscripciones y tiene la siguiente pregunta analítica:
-«¿Qué patrones de interacción, frecuencia de uso y nivel de soporte técnico en los primeros 30 días permiten predecir el riesgo de cancelación?»
-
-Contexto verificable:
-- Hay dos datasets separados y no se deben combinar.
-- subscription_features.parquet tiene 2800 filas y variables como avg_weekly_usage_hours, last_login_days_ago, support_tickets, payment_failures, plan_type y churn.
-- telco_features.parquet tiene 4250 filas y variables como account_length, number_customer_service_calls, total_day_minutes, international_plan y churn.
-- Los datos no contienen una ventana real uniforme de primeros 30 días; se deben usar variables acumuladas disponibles.
-
-Propón entre 3 y 5 subpreguntas que puedan responderse únicamente con estas variables. Para cada subpregunta indica las columnas, una operación de Pandas, el tipo de gráfico y una interpretación que evite afirmar causalidad.
-Responde en una tabla Markdown y no inventes variables ni cifras.
+Actúa como analista de datos para mi proyecto de churn. Tengo dos datasets procesados: suscripción SaaS (2.800 filas) y Telco (4.250 filas). La pregunta original menciona los primeros 30 días, pero los datos no tienen una ventana temporal uniforme para ese periodo. Reformula el alcance como análisis descriptivo y propone de 3 a 5 subpreguntas que se puedan responder con las columnas disponibles de uso, recencia, tickets, fallos de pago y llamadas al servicio. Devuelve una tabla con subpregunta, dataset, columnas y análisis posible. No inventes variables ni afirmes predicción validada o causalidad.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Deben descartarse subpreguntas que requieran datos temporales no disponibles y verificarse que las columnas sugeridas existen con `DataFrame.columns`.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Restricciones, refinamiento iterativo, autoverificación                     |
-| Objetivo del prompt      | Refinar las subpreguntas para mantener el alcance descriptivo                |
-| Evidencia del resultado  | `reports/analytical_report.md`, sección 4                                   |
-
-```text
-Revisa las subpreguntas propuestas y elimina cualquier texto que implique causalidad, predicción validada o existencia de una ventana de 30 días.
-
-Solo conserva subpreguntas que puedan responderse con análisis descriptivo por categorías y medidas de churn:
-1. Uso agregado o frecuencia.
-2. Recencia de actividad.
-3. Tickets o llamadas de soporte.
-4. Fallos de pago o características del plan.
-
-Devuelve una lista numerada con: subpregunta, variables, operación de Pandas y limitación. Después señala explícitamente si la pregunta principal excede lo que permiten los datos y por qué.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Se debe contrastar la lista final con el README y con `data/processed/`.
-
----
+**Evidencia:** [Informe, contexto y pregunta](reports/analytical_report.md#3-contexto-y-pregunta-analítica).
+**Verificación y ajuste:** el informe incluye cuatro subpreguntas y aclara que no existe una ventana uniforme de 30 días; se mantiene el alcance descriptivo.
 
 ## 2. Diccionario de datos y verificación del dataset
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; formato de salida; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Documentar todas las columnas procesadas, su tipo y unidad sin inventar información.
 
-| Campo                    | Registro                                                          |
-| ------------------------ | ----------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Contexto estructurado, formato de salida, restricciones           |
-| Objetivo del prompt      | Preparar el formato del diccionario de datos                      |
-| Evidencia del resultado  | `notebooks/analytical_report.ipynb`, celda de carga y validación |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Genera una plantilla de diccionario de datos para dos DataFrames procesados.
-
-Usa únicamente estas columnas reales del primer DataFrame:
-user_id, signup_date, plan_type, avg_weekly_usage_hours, support_tickets, payment_failures,
-tenure_months, last_login_days_ago, churn, usage_group, tickets_group, payment_group,
-recency_group, flag_low_usage, flag_many_tickets, flag_payment_failures, flag_inactive,
-risk_flags, risk_level.
-
-Usa únicamente estas columnas reales del segundo DataFrame:
-customer_id, state, account_length, area_code, international_plan, voice_mail_plan,
-number_vmail_messages, total_day_minutes, total_day_calls, total_eve_minutes, total_eve_calls,
-total_night_minutes, total_night_calls, total_intl_minutes, total_intl_calls,
-number_customer_service_calls, churn, service_calls_group, day_usage_group, flag_intl_plan,
-flag_many_calls, flag_high_day_usage, risk_flags, risk_level, total_minutes, total_calls,
-total_charge, zero_day_usage.
-
-Devuelve dos tablas Markdown con: dataset, variable, descripción, dtype de Pandas, tipo estadístico y unidad. No inventes descripciones que no puedas justificar con el nombre y contexto del proyecto.
+Revisa los nombres de columnas y tipos de los dos Parquet procesados del proyecto. Construye un diccionario separado por dataset con estas columnas: variable, descripción, tipo Pandas, tipo estadístico y unidad. Incluye cada columna exactamente una vez. No inventes unidades: escribe “no documentada” cuando no conste en los datos o la fuente. Al final cuenta las columnas de cada dataset y compáralas con el esquema real.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Los tipos reales deben confirmarse con `dtypes` y los campos deben compararse exactamente con `shape` y `columns`.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Delimitadores, autoverificación, restricciones                              |
-| Objetivo del prompt      | Revisar pendientes de calidad conocidos                                      |
-| Evidencia del resultado  | `notebooks/analytical_report.ipynb`, secciones de análisis univariado       |
-
-```text
-Revisa el siguiente diagnóstico ya documentado y identifica qué problemas siguen pendientes:
-
-<diagnostico>
-No hay duplicados exactos ni por identificador.
-No se encontraron nulos ni cadenas vacías.
-Hay dos clientes de Telco con 0 minutos diurnos.
-signup_date quedó como texto en el dataset original y churn aparece en dos formatos.
-tenure_months no es coherente con signup_date en el dataset sintético.
-Los datasets no se combinan porque no comparten clave ni población.
-</diagnostico>
-
-Para cada problema indica: estado, acción aplicada o pendiente, código de Pandas para verificarlo y justificación.
-No uses una acción correcta para el CSV como si fuera correcta para Parquet sin comprobar el dtype.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Deben ejecutarse las validaciones sobre los archivos procesados y corregirse cualquier afirmación no reproducible.
-
----
+**Evidencia:** [Diccionario de datos](reports/data_dictionary.md).
+**Verificación y ajuste:** se leyeron los dos Parquet con Pandas. Los nombres y tipos coinciden exactamente: 19 columnas de suscripción y 28 de Telco (47 en total); las unidades no especificadas se identifican como no documentadas.
 
 ## 3. Carga y validación de los datos
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; formato de salida; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Comprobar la carga reproducible de los Parquet y contrastar su estructura con el diccionario.
 
-| Campo                    | Registro                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Rol o persona, restricciones, formato de salida                              |
-| Objetivo del prompt      | Generar código reproducible de carga y validación                          |
-| Evidencia del resultado  | `notebooks/analytical_report.ipynb`, secciones de análisis bivariado        |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como especialista en notebooks reproducibles de ciencia de datos.
-
-Escribe una celda de Python para el notebook notebooks/analytical_report.ipynb que:
-- importe pandas;
-- use rutas relativas a la raíz del proyecto;
-- cargue data/processed/subscription_features.parquet y data/processed/telco_features.parquet;
-- muestre shape, dtypes e info();
-- confirme que `subscription_features` tiene 2800 filas y `telco_features` tiene 4250 filas;
-- use asserts solo si esas cantidades han sido confirmadas en los archivos procesados.
-
-Responde solo con código Python y comentarios breves. No uses rutas absolutas ni dependencias externas adicionales.
+Revisa la celda de carga de notebooks/analytical_report.ipynb. Usa rutas relativas desde el proyecto para leer subscription_features.parquet y telco_features.parquet. Para ambos DataFrames muestra shape, dtypes e info(); verifica las dimensiones esperadas (2.800 × 19 y 4.250 × 28) y que las columnas coincidan con el diccionario. Si algo no coincide, informa el problema en vez de ocultarlo con valores predeterminados.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes con el kernel del entorno `.venv`. Comparar la salida con el diccionario y reiniciar el notebook antes de validar.
-
----
+**Evidencia:** [Notebook analítico](notebooks/analytical_report.ipynb), momento 3.
+**Verificación y ajuste:** se ejecutó esta celda desde el directorio `notebooks/`: `ROOT` encontró `data/processed` mediante la ruta relativa `..`. Los `shape` fueron `(2800, 19)` y `(4250, 28)`; `dtypes` e `info()` mostraron las columnas esperadas, que coinciden en nombre y tipo con el diccionario. No se encontraron nulos ni discrepancias.
 
 ## 4. Análisis univariado
 
-**Prompt 1**
+**Técnica(s) identificadas:** Zero-shot; rol o persona; contexto estructurado; formato de salida; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Resumir variables cuantitativas y categóricas con estadísticas y frecuencias calculadas sobre los datos.
 
-| Campo                    | Registro                                                        |
-| ------------------------ | --------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Descomposición, contexto estructurado, formato de salida       |
-| Objetivo del prompt      | Crear análisis descriptivo reutilizable                        |
-| Evidencia del resultado  | `reports/figures/` y `reports/analytical_report.md`, sección 6 |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-En un notebook de Pandas, genera el análisis univariado para estas variables del dataset subscription_features:
-- avg_weekly_usage_hours
-- last_login_days_ago
-- support_tickets
-- payment_failures
-- plan_type
-- churn
-
-Para las cuatro variables cuantitativas usa describe(), media, mediana, desviación estándar y cuartiles.
-Para las variables cualitativas usa value_counts() y value_counts(normalize=True), incluyendo porcentajes.
-Después de cada salida, añade una celda Markdown con una interpretación breve que diga qué muestra el dato y por qué importa para la pregunta analítica sin atribuir causalidad.
-No inventes datos ni uses una columna que no esté en el DataFrame.
+Actúa como analista de datos. Con los DataFrames cargados, calcula describe() para las variables cuantitativas relevantes y value_counts() con frecuencias absolutas y relativas para las cualitativas. Muestra las salidas antes de interpretarlas. Resume las cifras principales en Markdown con unidades y no inventes valores. Distingue los resultados de suscripción y Telco.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Los resultados deben coincidir con las tablas y descripciones mostradas por el notebook.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Restricciones, generación de alternativas, autoverificación                |
-| Objetivo del prompt      | Verificar gráficos univariados                                              |
-| Evidencia del resultado  | `reports/analytical_report.md`, secciones 7 y 8                              |
-
-```text
-Propón un gráfico adecuado para cada variable de subscription_features usada en el análisis univariado:
-avg_weekly_usage_hours, last_login_days_ago, support_tickets, payment_failures, plan_type y churn.
-
-Entrega una tabla con variable, tipo estadístico, gráfico recomendado, argumento y posible interpretación.
-Después verifica si el gráfico evita mostrar porcentajes como conteos o mezclar escalas distintas.
-Usa Matplotlib o Seaborn y no uses variables que no existan.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Deben aplicar las reglas de la tabla EV08 y guardar las figuras en `reports/figures/`.
-
----
+**Evidencia:** [Notebook analítico](notebooks/analytical_report.ipynb), momento 4; [resultados univariados](reports/analytical_report.md#61-análisis-univariado).
+**Verificación y ajuste:** `describe()` se calculó para cuatro variables cuantitativas de suscripción y seis de Telco; `value_counts()` muestra conteos y porcentajes para los campos categóricos seleccionados. Las salidas se guardaron antes de la interpretación. El informe resume medias, medianas, rangos y frecuencias con unidades documentadas; las unidades desconocidas se identifican como no documentadas.
 
 ## 5. Análisis bivariado y por segmentos
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; descomposición; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Comparar conteos y tasas de churn por segmentos, y revisar relaciones cuantitativas sin unir poblaciones distintas.
 
-| Campo                    | Registro                                                         |
-| ------------------------ | ---------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Rol o persona, contexto estructurado, paso a paso                |
-| Objetivo del prompt      | Responder subpreguntas con tablas por grupo                      |
-| Evidencia del resultado  | `reports/analytical_report.md` y `reports/analytical_report.pdf` |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como analista de retención y escribe código de Pandas descriptivo.
-
-Usa subscription_features para calcular, por separado:
-1. tasa de churn por usage_group;
-2. tasa de churn por recency_group;
-3. tasa de churn por tickets_group;
-4. tasa de churn por payment_group;
-5. tasa de churn por plan_type.
-
-En cada cálculo usa groupby(...).agg(n=('churn','size'), churn_rate=('churn','mean')) y ordena el resultado de forma clara.
-Después usa telco_features para calcular la tasa de churn por service_calls_group y por day_usage_group.
-No combines los datasets. No afirmes causalidad ni predicción. Añade una celda Markdown después de cada tabla con la interpretación basada solo en los resultados.
+Con los dos datasets por separado, calcula con groupby() y agg() el número de clientes, cancelaciones y tasa de churn para cada grupo real de uso, recencia, tickets, fallos de pago, llamadas de servicio y uso diurno. Calcula la tasa como media de churn 0/1 e incluye denominadores. Para pares cuantitativos pertinentes, calcula correlación y prepara el diagrama de dispersión. Revisa posibles atípicos con IQR. No unas los datasets ni interpretes asociación como causalidad.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Las tasas deben recalcularse en pandas y cotejarse con las tablas obtenidas por el código.
-
-**Prompt 2**
-
-| Campo                    | Registro                                              |
-| ------------------------ | ----------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Descomposición, formato de salida, autoverificación |
-| Objetivo del prompt      | Revisar relaciones cuantitativas y atípicos          |
-| Evidencia del resultado  | `README.md`, `requirements.txt` y `prompts.md`        |
-
-```text
-Revisa las variables cuantitativas y las variables binarias de churn de ambos datasets.
-
-Para subscription_features identifica una posible relación entre avg_weekly_usage_hours y churn con:
-- tasa de churn por bins definidos a partir de los resultados, no con umbrales inventados;
-- diagrama de cajas o barras agrupadas según corresponda;
-- comprobación de valores atípicos con IQR.
-
-Para telco_features repite el proceso con number_customer_service_calls y total_day_minutes.
-
-Para ambas tablas, marca los valores atípicos y explica su posible influencia sin eliminar filas salvo que exista una justificación documentada.
-Devuelve código ejecutable y una lista de controles de coherencia.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Deben compararse los rangos calculados y explicar si el IQR identifica pocos o muchos casos.
-
----
+**Evidencia:** [Notebook analítico](notebooks/analytical_report.ipynb), momento 5; [resultados bivariados](reports/analytical_report.md#6-resultados).
+**Verificación y ajuste:** se calcularon conteos, cancelaciones y tasas con denominadores para los seis grupos de ambos datasets. Se verificaron correlaciones de Pearson para siete pares y se guardó una tabla en el notebook; se conserva el diagrama de dispersión de uso semanal frente a recencia. IQR encontró 25 posibles valores atípicos en minutos diurnos y 335 llamadas al servicio por encima del límite; no se eliminaron.
 
 ## 6. Visualización de datos
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; formato de salida; restricciones; generación de alternativas; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Asegurar que las figuras sean pertinentes, reproducibles y legibles.
 
-| Campo                    | Registro                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Contexto estructurado, formato de salida, restricciones                         |
-| Objetivo del prompt      | Generar cinco visualizaciones con Matplotlib                                    |
-| Evidencia del resultado  | Pendiente de crear las diapositivas finales; usar este prompt como preparación |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Escribe código de Python con pandas y matplotlib para crear al menos cinco figuras y al menos tres tipos de gráficos entre histogramas, barras, boxplots y gráficos de líneas si existe una variable temporal válida.
-
-Cada figura debe:
-- tener título descriptivo;
-- etiquetar ambos ejes con nombre y unidad;
-- incluir leyenda si aplica;
-- guardarse en reports/figures/ con nombres en inglés;
-- incluir una interpretación Markdown breve después del gráfico.
-
-No uses fechas solo para simular una serie temporal si no hay una frecuencia temporal adecuada.
-No compartas datos personales; usa los dos datasets procesados ya anonimizados.
-Devuelve primero la lista de figuras propuestas y luego el código completo.
+Revisa las visualizaciones del análisis EV09. El entregable requiere al menos cinco figuras y tres tipos distintos. Compara los gráficos apropiados para cada relación (barras, histograma, dispersión o boxplot) y selecciona los que mejor la representen. Usa título, ejes etiquetados, unidades y una interpretación. Guarda los PNG en reports/figures/ con nombres en inglés. Si una tasa ya está expresada como porcentaje, no la vuelvas a multiplicar por 100. Comprueba el número de figuras y los valores representados.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Revisar que los archivos PNG existan, que tengan buena resolución y que las cifras coincidan con el notebook.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Few-shot, refinamiento iterativo                                                  |
-| Objetivo del prompt      | Mejorar títulos y interpretaciones de las figuras                                |
-| Evidencia del resultado  | `notebooks/analytical_report.ipynb` y el registro de depuración de este apartado |
-
-```text
-Usa este patrón de interpretación:
-«Se observa [resultado cuantificado]. La diferencia es [comparación]. Esto sugiere [implicación limitada], pero no demuestra causalidad porque [limitación].»
-
-Aplica ese formato a las interpretaciones de las figuras finales y reemplaza los datos de ejemplo que te proporcione por los resultados reales del notebook.
-No inventes cifras y no uses palabras como prueba, causa o predicción si el análisis es descriptivo.
-Devuelve una lista numerada de interpretaciones de entre 40 y 70 palabras.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Cada cifra debe localizarse en una salida del notebook y cada interpretación debe describir solo lo que muestra la gráfica.
-
----
+**Evidencia:** [Figuras EV09](reports/figures/) y [Notebook analítico](notebooks/analytical_report.ipynb).
+**Verificación y ajuste:** se verificaron ocho PNG y cuatro tipos: cinco gráficos de barras, un histograma, un diagrama de dispersión y un boxplot. Los títulos, ejes y unidades están presentes; las tasas se convierten una sola vez desde 0–1 y coinciden con los resultados por grupos. Las etiquetas numéricas usan coma decimal.
 
 ## 7. Hallazgos, respuesta a la pregunta y recomendaciones
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; few-shot; formato de salida; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Redactar conclusiones y acciones respaldadas por resultados reales, sin convertir asociaciones descriptivas en predicciones.
 
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Contexto estructurado, formato de salida, restricciones                                                         |
-| Objetivo del prompt      | Redactar hallazgos basados en cifras reales                                                                     |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como analista de datos que prepara un informe ejecutivo.
-
-A continuación entregaré los resultados reales en formato Markdown o tablas. Usa solo esos datos:
-
-<pegar resultados reales de las tablas bivariadas>
-<pegar porcentajes o diferencias calculadas>
-<pegar relación entre variables cuantitativas>
-
-Redacta:
-- una respuesta a la pregunta analítica;
-- 3 a 5 hallazgos;
-- 3 recomendaciones accionables;
-- una sección de limitaciones.
-
-Para cada hallazgo usa exactamente: qué se encontró, qué evidencia lo demuestra y qué implica.
-No inventes cifras, no infieras causalidad y no sugieras que existe una ventana real de primeros 30 días si los datos no la contienen.
+Usa los resultados guardados en el notebook y el informe. Ejemplo del formato de hallazgo: “Uso bajo: 76,3 % de churn frente a 52,3 % en uso medio; implica priorizar una revisión de clientes con baja actividad”. Redacta de 3 a 5 hallazgos con dato, comparación e implicación, responde la pregunta analítica y propone al menos 3 recomendaciones accionables. Incluye limitaciones y no inventes cifras ni afirmes causalidad o predicción validada.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Se deben comprobar todas las cifras contra las celdas del notebook y toda recomendación contra un hallazgo encontrado.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Autoverificación, refinamiento iterativo                                                                       |
-| Objetivo del prompt      | Detectar afirmaciones débiles o cifras no respaldadas                                                          |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
-
-```text
-Revisa el borrador siguiente y devuelve una tabla con tres columnas: afirmación, problema detectado y corrección propuesta.
-
-<pegar borrador de hallazgos y recomendaciones>
-
-Marca especialmente:
-- cifras sin salida visible en el notebook;
-- afirmaciones causales;
-- asociaciones presentadas como predicción;
-- recomendaciones sin evidencia directa;
-- referencias a una ventana de 30 días no disponible;
-- confusión entre los dos datasets.
-Después entrega una versión corregida.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Cada corrección debe aceptarse solo si puede demostrarse con una tabla, gráfica o salida reproducible.
-
----
+**Evidencia:** [Respuesta y hallazgos](reports/analytical_report.md#7-respuesta-a-la-pregunta-analítica-y-hallazgos-clave) y [recomendaciones](reports/analytical_report.md#8-recomendaciones).
+**Verificación y ajuste:** se redactaron cinco hallazgos con comparación e implicación, cinco recomendaciones y una respuesta que delimita el alcance descriptivo. Las cifras se cotejaron con las salidas guardadas; no se afirma causalidad ni predicción validada.
 
 ## 8. Informe analítico
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; formato de salida; restricciones; refinamiento iterativo; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Revisar el cumplimiento de los diez apartados y la trazabilidad de las cifras y referencias.
 
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Rol o persona, contexto estructurado, formato de salida                                                         |
-| Objetivo del prompt      | Crear la estructura completa del informe                                                                        |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como redactor técnico de informes de ciencia de datos.
-
-Organiza el informe analytical_report.md con estos diez apartados:
-1. Portada;
-2. Resumen ejecutivo;
-3. Contexto y pregunta analítica;
-4. Datos;
-5. Metodología;
-6. Resultados;
-7. Respuesta a la pregunta y hallazgos;
-8. Recomendaciones;
-9. Limitaciones y próximos pasos;
-10. Referencias APA 7.
-
-Incluye marcadores claros para insertar figuras numeradas y cifras reales.
-No redactes resultados ni referencias que no hayan sido verificadas.
-Mantén el resumen ejecutivo en máximo media página y usa lenguaje descriptivo.
+Revisa reports/analytical_report.md frente a la estructura EV09 de diez apartados. Comprueba portada, resumen ejecutivo, contexto, datos, metodología, resultados con figuras numeradas e interpretadas, respuesta y hallazgos, recomendaciones, limitaciones, próximos pasos y referencias APA 7. Para cada cifra, verifica que haya una salida correspondiente en el notebook. Señala referencias incompletas o afirmaciones que contradigan el alcance descriptivo; devuelve una lista de hallazgos y correcciones concretas
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Comparar los diez apartados con la plantilla y comprobar que cada cifra tenga una salida correspondiente en el notebook.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Restricciones, refinamiento iterativo, autoverificación                                                        |
-| Objetivo del prompt      | Revisar coherencia y formato APA                                                                                |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
-
-```text
-Revisa el informe siguiente como revisor académico:
-
-<pegar informe o secciones seleccionadas>
-
-Devuelve:
-1. una lista de cifras y referencias que no puedes verificar;
-2. inconsistencias entre el informe y el notebook;
-3. afirmaciones que exceden el análisis;
-4. problemas de redacción o estructura.
-
-No inventes referencias. Solo conserva fuentes que tengan URL o datos bibliográficos verificables.
-Después aplica las correcciones directamente al texto.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Las referencias deben verificarse manualmente y el PDF debe representar el mismo contenido que el Markdown.
-
----
+**Evidencia:** [Informe Markdown](reports/analytical_report.md) y [versión PDF](reports/analytical_report.pdf).
+**Verificación y ajuste:** se confirmaron los diez apartados, ocho figuras con resultados en el notebook, cinco hallazgos con comparación e implicación, cinco recomendaciones y límites descriptivos. Se añadió trazabilidad a los notebooks de preparación y calidad, citas en el texto y orden alfabético de referencias. La fuente Telco sigue pendiente de una referencia al dataset original; el informe identifica explícitamente esta limitación.
 
 ## 9. Versionamiento y documentación del repositorio
 
-**Prompt 1**
+**Técnica(s) identificadas:** Contexto estructurado; formato de salida; restricciones; paso a paso; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Contrastar estructura, historial, ramas, commits, etiquetas y documentación de ejecución.
 
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Contexto estructurado, formato de salida, restricciones                                                         |
-| Objetivo del prompt      | Preparar README y requisitos de ejecución                                                                      |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actualiza el README de un proyecto de ciencia de datos con:
-- descripción y pregunta analítica;
-- resumen de resultados basado solo en cifras verificadas;
-- estructura del repositorio;
-- instrucciones reproducibles para Windows;
-- enlace a prompts.md;
-- instrucciones para ejecutar el notebook analytical_report.ipynb.
-
-No uses resultados futuros ni afirmes que la actividad fue publicada si aún no ocurrió.
-Usa rutas con barras normales solo dentro de Markdown.
-No agregues dependencias que no estén realmente importadas por el notebook.
+Revisa README.md, git status, las ramas, los commits y las etiquetas del repositorio EV09. Comprueba la secuencia feature/analytical-report → develop → main y los mensajes de commit mínimos de la guía. Confirma que el README incluya pregunta, resultados con 1–2 figuras, estructura, instrucciones reproducibles y enlace a prompts.md. Devuelve un resumen de lo que está publicado y lo que sigue local. No propongas reescribir ni mover etiquetas ya publicadas.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Ejecutar el procedimiento en un entorno limpio y comparar `requirements.txt` con las importaciones reales.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Descomposición, formato de salida                                                                              |
-| Objetivo del prompt      | Revisar flujo Git y commits mínimos                                                                            |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
-
-```text
-Actúa como tutor de Git. Para la rama feature/analytical-report del proyecto, proporciona una secuencia segura de comandos para:
-- actualizar develop;
-- crear la rama;
-- hacer los commits mínimos;
-- verificar el estado;
-- fusionar con develop;
-- fusionar develop con main;
-- crear y publicar la etiqueta v1.0.0.
-
-Usa comandos compatibles con Git de línea de comandos y no incluyas reset --hard ni operaciones destructivas.
-Indica qué comprobar después de cada fusion.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Antes de cualquier fusión debe verificarse el estado del repositorio y el notebook debe ejecutarse completo.
-
----
+**Evidencia:** [README](README.md) y el historial de Git del repositorio.
+**Verificación y ajuste:** el commit `c67ac1c` de `feature/analytical-report` está incluido en las ramas publicadas `develop` y `main`, pero la rama feature no tiene una referencia remota. `v1.0.0` y `v1.0.1` están publicadas. El árbol de trabajo actual tiene cambios sin commit sobre `main`. El README contiene pregunta, resultados con dos figuras, estructura, instrucciones reproducibles y enlace a `prompts.md`, aunque su pregunta todavía plantea predicción en primeros 30 días y contradice el alcance descriptivo. Los asuntos de commits EV09 siguen mayormente el formato tipo: resumen; `8a0b542` tiene una comilla sobrante al final. No encontré una copia de la guía de commits dentro del repositorio para verificar otros requisitos específicos. No se modificaron commits ni etiquetas.
 
 ## 10. Sustentación
 
-**Prompt 1**
+**Técnica(s) identificadas:** Rol o persona; contexto estructurado; formato de salida; restricciones; descomposición; refinamiento iterativo.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Preparar una presentación de 8–10 minutos y comprobar que las diapositivas reflejen el análisis.
 
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Rol o persona, formato de salida, restricciones                                                                 |
-| Objetivo del prompt      | Diseñar la presentación de 8 a 10 minutos                                                                     |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Actúa como instructor técnico y diseña una presentación de 8 a 10 minutos con 5 a 8 diapositivas.
-
-Organiza las diapositivas alrededor de:
-- problema y pregunta;
-- datos y preparación;
-- dos o tres visualizaciones clave;
-- respuesta y recomendaciones;
-- limitaciones;
-- ejemplo de prompt y verificación.
-
-Para cada diapositiva indica: mensaje principal, contenido, evidencia que debe mostrarse y cifra máxima que puede aparecer.
-No inventes cifras ni visualizaciones que todavía no existan.
-Incluye una diapositiva final con las limitaciones de asociación descriptiva y ausencia de ventana real de 30 días.
+Actúa como asesor de sustentación de un proyecto de ciencia de datos. Prepara una exposición EV09 de 8 a 10 minutos en 5–8 diapositivas, o como recorrido del informe. Incluye problema y pregunta, datos y preparación, 2–3 visualizaciones, respuesta y recomendaciones, limitaciones y un ejemplo de prompt inicial, refinamiento y verificación. Usa solo cifras del informe y deja claro que no se validó un modelo predictivo. Entrega un guion breve por diapositiva y preguntas probables del instructor.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Las cifras deben existir en el notebook y el aprendiz debe poder explicar el código utilizado.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Rol o persona, generación de alternativas, autoverificación                                                   |
-| Objetivo del prompt      | Practicar preguntas probables del instructor                                                                    |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
-
-```text
-Actúa como instructor que revisa EV09 y formula preguntas difíciles sobre:
-- por qué no se combinaron los datasets;
-- por qué una variable está categorizada de cierta forma;
-- cómo se calculó una tasa de churn;
-- qué parte fue generada con IA;
-- qué limitaciones tiene el análisis.
-
-Formula diez preguntas y, para cada una, indica qué evidencia del repositorio debe usarse en la respuesta.
-No respondas las preguntas por mí; solo prepara la guía de práctica.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Deben ensayarse las respuestas explicando código y cifras sin leer información inventada.
-
----
+**Evidencia:** [Presentación](reports/EV09_sustentacion.pptx) y [guion de sustentación](docs/sustentacion_EV09.md).
+**Verificación y ajuste:** se generaron ocho diapositivas con tres visualizaciones y una pregunta alineada con el alcance descriptivo. El guion asigna 8 minutos y 50 segundos, e incluye extractos literales de P01, P05 y P08, más preguntas probables y respuestas. La presentación y el guion no afirman que exista un modelo predictivo validado.
 
 ## 11. Depuración y corrección de errores
 
-**Prompt 1**
+**Técnica(s) identificadas:** Delimitadores; contexto estructurado; restricciones; autoverificación.
+**Herramienta/modelo:** Copilot SDK en VS Code · `gpt-6-luna`.
+**Objetivo:** Corregir el doble escalado de porcentajes y evitar cambios no relacionados.
 
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Delimitadores, contexto estructurado, restricciones                                                             |
-| Objetivo del prompt      | Diagnosticar un error real de ejecución                                                                        |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
+**Prompt literal enviado en esta conversación:**
 
 ```text
-Soy aprendiz de ciencia de datos y debo corregir un error del notebook.
-
-Código afectado:
-<pegar código exacto>
-
-Mensaje de error:
-<pegar traceback completo>
-
-Entorno:
-- Windows;
-- Python del entorno .venv;
-- Pandas y Matplotlib instalados.
-
-Diagnostica la causa probable, explica la corrección paso a paso y devuelve el código corregido.
-No sugieras instalar paquetes sin comprobar primero si faltan.
-No cambies rutas ni nombres de columnas sin justificar.
-Después indica cómo verificar que el error quedó resuelto.
+Diagnostica este problema en el generador del informe: la tabla entrega la tasa en porcentaje (por ejemplo, 76,3), pero la función de barras vuelve a multiplicarla por 100. Revisa específicamente <<scripts/generate_ev09_outputs.py: save_bar() y el cálculo de las columnas de tasa porcentual>>. Explica la causa y aplica el cambio mínimo. Verifica que el grupo de bajo uso muestre 76,3 % y no 7.629,1 %. No cambies archivos ajenos a la generación de las figuras.
 ```
 
-**Verificación y ajustes:** verificación basada en los artefactos existentes con el traceback real. Debe ejecutarse la celda corregida y reiniciarse el kernel si fue necesario.
-
-**Prompt 2**
-
-| Campo                    | Registro                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Herramienta y versión | Copilot SDK en VS Code; modelo exacto mostrado por la interfaz por completar |
-| Técnica(s) de prompting | Autoverificación, refinamiento iterativo                                                                       |
-| Objetivo del prompt      | Corregir una cifra o gráfica inconsistente                                                                     |
-| Evidencia del resultado  | Artefactos existentes en `notebooks/`, `reports/` y `README.md`; adjuntar el commit exacto después de versionar |
-
-```text
-Compara los siguientes datos:
-
-<cifra o resultado del informe>
-<cifra o salida del notebook>
-<nombre de la figura>
-
-Indica si existe una inconsistencia, cuál es su posible causa y qué debe cambiarse.
-No redondees ni corrijas manualmente sin rastrear el cálculo.
-Devuelve una lista de comprobaciones y el código mínimo para reproducir la cifra.
-```
-
-**Verificación y ajustes:** verificación basada en los artefactos existentes. Cada discrepancia debe resolverse desde el cálculo fuente y no modificando el informe por separado.
-
----
+**Evidencia:** [Generador EV09](scripts/generate_ev09_outputs.py) y [figura de churn por uso](reports/figures/subscription_usage_churn_bars.png).
+**Verificación y ajuste:** el generador utiliza directamente la tasa porcentual y la figura muestra 76,3 % para uso bajo.
 
 ## 12. Resumen y reflexión sobre el uso de la IA
 
-### 12.1 Técnicas usadas por apartado
+### Matriz de técnicas incluidas por apartado
 
-| Apartado                | Zero-shot | Few-shot | Rol | Contexto | Formato | Delimitadores | Restricciones | Paso a paso | Encadenamiento | Iterativo | Autoverificación | Alternativas |
-| ----------------------- | --------- | -------: | --: | -------: | ------: | ------------: | ------------: | ----------: | -------------: | --------: | ----------------: | -----------: |
-| 1. Planteamiento        |           |          |   X |        X |       X |               |             X |             |              X |         X |                 X |              |
-| 2. Diccionario          |           |          |     |        X |       X |             X |             X |             |                |           |                 X |              |
-| 3. Carga y validación  |           |          |   X |        X |       X |               |             X |             |                |           |                   |              |
-| 4. Análisis univariado |           |          |     |        X |       X |               |             X |             |              X |           |                 X |            X |
-| 5. Análisis bivariado  |           |          |   X |        X |       X |               |             X |           X |              X |           |                 X |              |
-| 6. Visualización       |           |        X |     |        X |       X |               |             X |             |                |         X |                 X |            X |
-| 7. Hallazgos            |           |        X |   X |        X |       X |             X |             X |             |              X |         X |                 X |              |
-| 8. Informe              |           |          |   X |        X |       X |             X |             X |             |                |         X |                 X |              |
-| 9. Repositorio          |           |          |   X |        X |       X |               |             X |             |              X |           |                   |              |
-| 10. Sustentación       |           |          |   X |        X |       X |               |             X |             |                |         X |                 X |            X |
-| 11. Depuración         |           |          |     |        X |       X |             X |             X |           X |                |         X |                 X |              |
+| Apartado | Técnicas aplicadas |
+|---|---|
+| 1. Planteamiento | Zero-shot; rol; contexto; formato; restricciones |
+| 2. Diccionario | Contexto; formato; restricciones; autoverificación |
+| 3. Carga y validación | Contexto; formato; restricciones; autoverificación |
+| 4. Análisis univariado | Zero-shot; rol; contexto; formato; restricciones; autoverificación |
+| 5. Análisis bivariado | Contexto; descomposición; restricciones; autoverificación |
+| 6. Visualización | Contexto; formato; restricciones; alternativas; autoverificación |
+| 7. Hallazgos | Contexto; few-shot; formato; restricciones; autoverificación |
+| 8. Informe | Contexto; formato; restricciones; refinamiento iterativo; autoverificación |
+| 9. Versionamiento | Contexto; formato; restricciones; paso a paso; autoverificación |
+| 10. Sustentación | Rol; contexto; formato; restricciones; descomposición; refinamiento |
+| 11. Depuración | Delimitadores; contexto; restricciones; autoverificación |
 
-### 12.2 Errores de la IA que detectaste
+### Errores detectados
 
-Registro de un error observado durante la construcción reproducible.
+| Error | Verificación o corrección |
+|---|---|
+| Primera ejecución con un kernel sin Matplotlib. | Se utilizó el kernel del entorno `proyecto-churn`. |
+| Comandos de publicación y creación de etiqueta pegados juntos. | Se separaron y se verificó la etiqueta publicada. |
+| Tasa porcentual multiplicada por 100 una segunda vez. | Se corrigió el generador y se revisaron las figuras. |
 
-| Apartado               | Qué respondió mal la IA                                                          | Cómo lo detectaste                                                      | Cómo lo corregiste                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 11. Depuración        | La ejecución de `nbconvert` inició con un kernel global que no tenía Matplotlib | El traceback mostró `ModuleNotFoundError: No module named 'matplotlib'` | Registré el entorno `.venv` como kernel `proyecto-churn` y ejecuté otra vez con `--ExecutePreprocessor.kernel_name=proyecto-churn` |
-| 3. Carga y validación | Al principio no se confirmó cuál kernel usaría el notebook                      | Se ejecutó el cuaderno desde el entorno global de Jupyter               | Se dejó explícito el kernelspec `Python (proyecto-churn)` y se hizo una ejecución completa                                        |
-| 12. Verificación      | Las primeras cifras podían parecer inventadas si no se comprobaban                | Se recalcularon desde los Parquet con Pandas                             | Se usaron únicamente tasas, medias, rangos y correlaciones reproducibles                                                            |
+### Reflexión final
 
-### 12.3 Reflexión final
+1. **¿En qué apartados ayudó más la IA y por qué?** La IA me ayudó principalmente a organizar y completar el informe analítico. También me sirvió para revisar la presentación de los resultados y preparar los materiales del proyecto.
+2. **¿Qué técnica dio mejores resultados?** Me resultó útil trabajar de forma iterativa: primero avanzar con los resultados y luego revisar y corregir el cumplimiento de EV09.
+3. **¿Qué decisiones tomé durante el trabajo?** Aclaré que la actividad anterior correspondía a EV05. Mantuve los datasets separados porque no comparten una llave ni representan la misma población. Presenté los resultados como asociaciones descriptivas.
+4. **¿Qué aprendí sobre pedir ayuda a la IA?** Aprendí que dar contexto, especificar el resultado esperado y verificar las respuestas ayuda a obtener un trabajo más útil y confiable.
 
-1. **¿En qué apartados te ayudó más la IA y por qué?** La IA fue más útil para estructurar el notebook, organizar las visualizaciones, revisar el informe y preparar la presentación. El apoyo fue valioso porque convirtió requisitos técnicos en una secuencia de trabajo clara, pero las cifras y conclusiones tuvieron que verificarse desde los datos.
+### Declaración de uso responsable
 
-2. **¿Qué técnica de prompting te dio mejores resultados? Da un ejemplo de cómo cambió la respuesta al aplicarla.** El contexto estructurado combinado con restricciones produjo mejores resultados. Por ejemplo, al indicar las columnas reales, las formas de los datasets y la prohibición de inventar cifras, la respuesta quedó limitada a tablas y operaciones reproducibles en Pandas.
-
-3. **¿Qué decisiones del proyecto tomaste tú y no la IA?** Yo decidí no combinar los datasets, conservar los registros con cero minutos diurnos y documentar las limitaciones del análisis. También decidí que las asociaciones no podían presentarse como causalidad ni como una predicción validada.
-
-4. **¿Qué aprendiste sobre la forma de pedirle cosas a un asistente de IA?** Aprendí que los prompts deben incluir columnas reales, resultados verificables, restricciones y formato de salida. También aprendí que pedir una interpretación sin entregar los resultados puede producir conclusiones inventadas.
-
-### 12.4 Declaración de uso responsable
-
-Declaro que los prompts registrados en esta bitácora son los que usaré o usé realmente. Verificaré el código, las cifras y las referencias generadas con IA, y podré explicar cada parte del proyecto durante la sustentación.
-
-**Nombre del aprendiz:** Nicolás Muñoz Hernández  
-**Fecha:** 2 de diciembre de 2026
+**Nombre:** Nicolás Muñoz Hernández  
+**Fecha:** 3 de diciembre de 2026
+**Declaración:** Utilicé la inteligencia artificial como apoyo para analizar y documentar el proyecto. Revisé que el notebook funciona y contrasté las cifras con sus resultados. Las decisiones y conclusiones finales son mi responsabilidad; no compartí datos personales o sensibles en los prompts.
