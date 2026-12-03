@@ -1,6 +1,6 @@
 # Informe técnico: diagnóstico inicial de calidad de datos
 
-**Evidencia:** GA1-220501094-01-AA1-EV06
+**Evidencia:** GA1-220501094-01-AA1-EV05
 **Aprendiz:** Nicolás Muñoz Hernández · Ficha 3223873 · CTMA – SENA, Antioquia
 
 ## 1. Nombre del proyecto y pregunta analítica

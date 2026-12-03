@@ -39,14 +39,22 @@ def add_footer(slide, number):
     p.alignment = PP_ALIGN.RIGHT
 
 
-def add_bullets(slide, bullets):
-    box = slide.shapes.add_textbox(Inches(0.9), Inches(1.25), Inches(11.5), Inches(5.25))
+def add_bullets(
+    slide,
+    bullets,
+    font_size=22,
+    x=0.9,
+    y=1.25,
+    width=11.5,
+    height=5.25,
+):
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
     frame = box.text_frame
     frame.clear()
     for index, bullet in enumerate(bullets):
         p = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         p.text = bullet
-        p.font.size = Pt(22)
+        p.font.size = Pt(font_size)
         p.font.color.rgb = DARK
         p.level = 0
         p.space_after = Pt(12)
@@ -73,10 +81,10 @@ for paragraph in frame.paragraphs:
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_title(slide, "1. Problema y pregunta")
 add_bullets(slide, [
-    "Objetivo: identificar asociaciones entre interacción, uso y soporte con la cancelación.",
-    "Pregunta: ¿qué patrones permiten anticipar el riesgo de cancelación?",
-    "Los datos no contienen una ventana real y uniforme de 30 días.",
-    "Alcance presentado: análisis descriptivo de comportamiento acumulado.",
+    "Objetivo: describir patrones de uso, interacción y soporte asociados con el churn.",
+    "Pregunta: ¿qué patrones se asocian con el churn en los dos datasets disponibles?",
+    "No existe una ventana uniforme de primeros 30 días.",
+    "No se entrenó ni validó un modelo predictivo.",
 ])
 add_footer(slide, 2)
 
@@ -85,80 +93,83 @@ add_title(slide, "2. Datos y preparación")
 add_bullets(slide, [
     "Suscripción: 2.800 filas y 19 columnas procesadas.",
     "Telco: 4.250 filas y 28 columnas procesadas.",
-    "0 duplicados y 0 nulos en los archivos originales.",
-    "Se normalizó churn a 0/1 y se conservaron banderas de calidad.",
-    "Los datasets no se combinaron porque no tienen clave ni población común.",
+    "0 nulos y 0 duplicados en entradas y Parquet procesados.",
+    "churn se normalizó a 0/1; se conservaron banderas de calidad.",
+    "Se analizaron por separado: no comparten clave ni población.",
 ])
 add_footer(slide, 3)
 
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_title(slide, "3. Hallazgos en suscripciones")
 add_bullets(slide, [
-    "Uso bajo: 76,3 % de cancelación.",
-    "Uso medio: 52,3 %.",
-    "Uso alto: 53,6 %.",
-    "Recencia de 30 a 60 días: 66,0 % frente a 41,9 % en 0 a 14 días.",
-])
+    "Uso bajo: 399/523 clientes (76,3 %).",
+    "Uso medio: 575/1.100 (52,3 %); alto: 631/1.177 (53,6 %).",
+    "Recencia 30–60 días: 925/1.401 (66,0 %).",
+    "Recencia 0–14 días: 297/709 (41,9 %).",
+    "Son asociaciones descriptivas, no causas.",
+], font_size=18, x=0.8, y=1.4, width=5.5, height=5.2)
 slide.shapes.add_picture(
     str(ROOT / "reports" / "figures" / "subscription_usage_churn_bars.png"),
-    Inches(7.7),
-    Inches(1.45),
-    width=Inches(4.8),
+    Inches(6.65),
+    Inches(1.55),
+    width=Inches(5.9),
 )
 add_footer(slide, 4)
 
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_title(slide, "4. Soporte y pagos")
 add_bullets(slide, [
-    "6 a 8 tickets: 65,3 % de churn.",
-    "0 a 2 tickets: 49,3 %.",
-    "2 a 5 fallos de pago: 66,1 %.",
-    "0 a 1 fallos de pago: 39,9 %.",
-])
+    "6–8 tickets: 603/924 clientes (65,3 %).",
+    "0–2 tickets: 490/994 (49,3 %).",
+    "2–5 fallos de pago: 1.231/1.862 (66,1 %).",
+    "0–1 fallos: 374/938 (39,9 %).",
+    "Revisar el soporte y el proceso de cobro.",
+], font_size=18, x=0.8, y=1.4, width=5.5, height=5.2)
 slide.shapes.add_picture(
     str(ROOT / "reports" / "figures" / "subscription_support_tickets_bars.png"),
-    Inches(7.7),
-    Inches(1.45),
-    width=Inches(4.8),
+    Inches(6.65),
+    Inches(1.55),
+    width=Inches(5.9),
 )
 add_footer(slide, 5)
 
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_title(slide, "5. Hallazgos en Telco")
 add_bullets(slide, [
-    "4 o más llamadas al servicio: 50,7 % de churn.",
-    "0 a 1 llamadas: 10,9 %.",
-    "2 a 3 llamadas: 11,0 %.",
-    "Uso diurno alto: 48,9 %.",
-])
+    "4+ llamadas: 170/335 clientes (50,7 %).",
+    "0–1 llamadas: 263/2.410 (10,9 %).",
+    "2–3 llamadas: 165/1.505 (11,0 %).",
+    "Uso diurno alto: 207/423 (48,9 %).",
+    "La diferencia no demuestra causalidad.",
+], font_size=18, x=0.8, y=1.4, width=5.5, height=5.2)
 slide.shapes.add_picture(
     str(ROOT / "reports" / "figures" / "telco_service_calls_churn_bars.png"),
-    Inches(7.7),
-    Inches(1.45),
-    width=Inches(4.8),
+    Inches(6.65),
+    Inches(1.55),
+    width=Inches(5.9),
 )
 add_footer(slide, 6)
 
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_title(slide, "6. Respuesta, recomendaciones y límites")
 add_bullets(slide, [
-    "Los datos muestran asociaciones: bajo uso, inactividad, soporte acumulado y fallos de pago.",
-    "No demuestran causalidad ni un modelo predictivo validado.",
-    "Recomendación: seguimiento preventivo por segmentación y resolución de soporte.",
-    "Próximo paso: capturar eventos diarios y construir una verdadera ventana de 30 días.",
-    "Validar fuera de la muestra antes de desplegar reglas.",
-])
+    "Respuesta: bajo uso, inactividad, soporte y fallos de pago se asocian con churn.",
+    "Priorizar seguimiento por bajo uso e inactividad; revisar clientes con 6+ tickets o 4+ llamadas.",
+    "Revisar el proceso de cobro cuando hay 2+ fallos de pago.",
+    "Capturar eventos diarios y validar umbrales con datos futuros.",
+    "No se demuestra causalidad ni se validó un modelo predictivo.",
+], font_size=19)
 add_footer(slide, 7)
 
 slide = prs.slides.add_slide(prs.slide_layouts[6])
-add_title(slide, "7. Uso responsable de la IA")
+add_title(slide, "7. Prompt, refinamiento y verificación")
 add_bullets(slide, [
-    "Se usó Copilot SDK en VS Code para estructurar código y mejorar redacción.",
-    "Se aplicaron contexto estructurado, restricciones, formato de salida y refinamiento iterativo.",
-    "Toda cifra se recalculó desde los archivos Parquet.",
-    "La IA no decidió qué datos usar ni qué conclusiones eran válidas.",
-    "La bitácora documenta prompts, verificaciones y el error resuelto del kernel.",
-])
+    "Inicio · P01: la pregunta original «menciona los primeros 30 días»; pide «Reformula el alcance como análisis descriptivo».",
+    "Refinamiento · P05: «Calcula la tasa como media de churn 0/1 e incluye denominadores».",
+    "Verificación · P08: «Para cada cifra, verifica que haya una salida correspondiente en el notebook».",
+    "Los extractos son literales; los prompts completos están en prompts.md.",
+    "Notebook: 10 celdas de código ejecutadas, sin errores guardados.",
+], font_size=17, x=0.9, y=1.3, width=11.5, height=5.5)
 add_footer(slide, 8)
 
 prs.save(OUTPUT)
