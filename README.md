@@ -1,14 +1,14 @@
 # Churn en plataformas digitales: análisis e informe EV09
 
-Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarrollo de Software, ficha 3223873) sobre el **análisis y la predicción de la cancelación de suscripciones (churn)**.
+Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarrollo de Software, ficha 3223873) sobre el **análisis descriptivo de patrones asociados con la cancelación de suscripciones (churn)**.
 
 **Aprendiz:** Nicolás Muñoz Hernández · CTMA – SENA, Regional Antioquia
 
 ## Pregunta analítica
 
-¿Qué patrones de interacción, frecuencia de uso y nivel de soporte técnico en los primeros 30 días permiten predecir el riesgo de cancelación?
+¿Qué patrones de interacción, frecuencia de uso y soporte se asocian con el churn en los dos datasets disponibles?
 
-> Ningún dataset trae una ventana de 30 días (lo comprobó el diagnóstico de calidad), así que el análisis usa el comportamiento acumulado: uso, inicios de sesión, tickets y llamadas de soporte, y fallos de pago.
+> Los datasets no ofrecen una ventana temporal uniforme para los primeros 30 días. Por ello, el análisis describe las variables disponibles de uso, recencia, tickets, llamadas de soporte y fallos de pago, sin afirmar capacidad predictiva.
 
 ## Resultados principales de EV09
 
@@ -16,7 +16,7 @@ Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarro
 - **Recencia:** el 66,0 % de los clientes con 30 a 60 días desde el último inicio canceló, frente a 41,9 % con 0 a 14 días.
 - **Tickets y pagos:** el 65,3 % con 6 a 8 tickets canceló; el 66,1 % con 2 a 5 fallos de pago canceló, frente a 39,9 % con 0 a 1 fallos.
 - **Telco:** el 50,7 % con 4 o más llamadas al servicio canceló, frente a 10,9 % y 11,0 % en los grupos de 0 a 1 y 2 a 3 llamadas.
-- Los resultados son asociaciones descriptivas. No se demuestra causalidad, predicción ni una ventana real de primeros 30 días.
+- Los resultados son asociaciones descriptivas: no establecen causalidad ni corresponden a un modelo predictivo validado. Los datos tampoco permiten medir una ventana uniforme de los primeros 30 días.
 
 ![Uso semanal](reports/figures/subscription_weekly_usage_histogram.png)
 
@@ -119,7 +119,7 @@ Parquet conserva los tipos (fechas, categorías); el CSV sirve para consulta rá
 
 ## Limitaciones
 
-- No hay ventana de 30 días en los datos.
+- No existe una ventana temporal uniforme para analizar los primeros 30 días.
 - El dataset de suscripción es sintético, y en él `tenure_months` no es coherente con `signup_date`.
 - Los indicadores muestran asociación, no causalidad, y los umbrales de riesgo se eligieron observando los mismos datos.
 
