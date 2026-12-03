@@ -1,4 +1,4 @@
-# Churn en plataformas digitales: preparación y estructuración de datos
+# Churn en plataformas digitales: análisis e informe EV09
 
 Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarrollo de Software, ficha 3223873) sobre el **análisis y la predicción de la cancelación de suscripciones (churn)**.
 
@@ -9,6 +9,18 @@ Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarro
 ¿Qué patrones de interacción, frecuencia de uso y nivel de soporte técnico en los primeros 30 días permiten predecir el riesgo de cancelación?
 
 > Ningún dataset trae una ventana de 30 días (lo comprobó el diagnóstico de calidad), así que el análisis usa el comportamiento acumulado: uso, inicios de sesión, tickets y llamadas de soporte, y fallos de pago.
+
+## Resultados principales de EV09
+
+- **Suscripción:** el 76,3 % del grupo de bajo uso canceló, frente a 52,3 % en uso medio y 53,6 % en uso alto.
+- **Recencia:** el 66,0 % de los clientes con 30 a 60 días desde el último inicio canceló, frente a 41,9 % con 0 a 14 días.
+- **Tickets y pagos:** el 65,3 % con 6 a 8 tickets canceló; el 66,1 % con 2 a 5 fallos de pago canceló, frente a 39,9 % con 0 a 1 fallos.
+- **Telco:** el 50,7 % con 4 o más llamadas al servicio canceló, frente a 10,9 % y 11,0 % en los grupos de 0 a 1 y 2 a 3 llamadas.
+- Los resultados son asociaciones descriptivas. No se demuestra causalidad, predicción ni una ventana real de primeros 30 días.
+
+![Uso semanal](reports/figures/subscription_weekly_usage_histogram.png)
+
+![Churn por llamadas de soporte](reports/figures/telco_service_calls_churn_bars.png)
 
 ## Fuentes de datos
 
@@ -31,9 +43,16 @@ proyecto-churn/
 │   └── processed/            # datasets limpios y estructurados (generados)
 ├── notebooks/
 │   ├── data_quality.ipynb        # diagnóstico de calidad (actividad anterior)
-│   └── data_preparation.ipynb    # limpieza, análisis y estructuración
+│   ├── data_preparation.ipynb    # limpieza, análisis y estructuración
+│   └── analytical_report.ipynb   # análisis EV09 y visualizaciones
+├── docs/
+│   └── sustentacion_EV09.md      # guion de preparación
 └── reports/
-    └── data_quality.md           # informe del diagnóstico (actividad anterior)
+    ├── data_quality.md           # informe del diagnóstico (actividad anterior)
+    ├── analytical_report.md      # informe analítico EV09
+    ├── analytical_report.pdf     # versión PDF del informe
+    ├── EV09_sustentacion.pptx    # presentación de sustentación
+    └── figures/                  # figuras exportadas
 ```
 
 ## Cómo ejecutarlo (Windows)
@@ -46,7 +65,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Después abre `notebooks/data_preparation.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno lee `data/raw/` y escribe en `data/processed/`. Requiere `pyarrow` para guardar Parquet (incluido en `requirements.txt`).
+Después abre `notebooks/analytical_report.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno lee `data/processed/` y genera análisis y resultados reproducibles. Para regenerar los artefactos EV09 también puede ejecutarse `python scripts/generate_ev09_outputs.py`.
+
+El informe detallado está en [reports/analytical_report.md](reports/analytical_report.md), su PDF en [reports/analytical_report.pdf](reports/analytical_report.pdf), la presentación en [reports/EV09_sustentacion.pptx](reports/EV09_sustentacion.pptx) y la bitácora de prompts en [prompts.md](prompts.md).
 
 ## Transformaciones realizadas
 
