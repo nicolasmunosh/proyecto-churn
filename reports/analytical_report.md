@@ -32,27 +32,72 @@ El análisis es **descriptivo**: describe asociaciones y diferencias de tasa, pe
 
 ### 4.1 Fuentes
 
-- Suscripción SaaS sintético: 2.800 filas y 19 columnas procesadas.
-- Telco: 4.250 filas y 28 columnas procesadas.
+- Suscripción SaaS sintético: 2.800 filas y 19 columnas procesadas; fuente Kaggle de Jaykumar Joshi (2026).
+- Telco: 4.250 filas y 28 columnas procesadas; fuente de referencia Kaggle Notebook de `mustafaoz158` (2025), que indica usar el dataset Telco Customer Churn.
 - Los datos procesados se conservaron por separado porque no comparten llave ni representan una misma población.
 
 ### 4.2 Preparación y calidad
 
 Se verificaron 0 duplicados exactos y 0 nulos en los archivos originales. Se normalizó `churn` a 0/1, `signup_date` se convirtió a fecha, se conservaron banderas de calidad y se eliminaron variables redundantes. Dos registros de Telco tienen cero minutos diurnos y se conservaron con la bandera `zero_day_usage`. El dataset sintético de suscripción presenta inconsistencia entre `tenure_months` y `signup_date`.
 
-### 4.3 Diccionario resumido
+### 4.3 Diccionario de datos
 
-| Dataset | Variable | Tipo Pandas | Tipo estadístico | Unidad |
+### Suscripción SaaS
+
+| Variable | Descripción | Tipo Pandas | Tipo estadístico | Unidad |
 |---|---|---|---|---|
-| Suscripción | `avg_weekly_usage_hours` | float64 | Continua | Horas |
-| Suscripción | `last_login_days_ago` | int8 | Discreta | Días |
-| Suscripción | `support_tickets` | int8 | Discreta | Tickets |
-| Suscripción | `payment_failures` | int8 | Discreta | Fallos |
-| Suscripción | `plan_type` | category | Nominal | Plan |
-| Suscripción | `churn` | int8 | Nominal binaria | 0/1 |
-| Telco | `number_customer_service_calls` | int8 | Discreta | Llamadas |
-| Telco | `total_day_minutes` | float64 | Continua | Minutos |
-| Telco | `churn` | int8 | Nominal binaria | 0/1 |
+| `user_id` | Identificador del usuario | `int16` | Nominal | Identificador |
+| `signup_date` | Fecha de registro | `datetime64[us]` | Temporal | Fecha |
+| `plan_type` | Plan contratado | `category` | Ordinal | Categoría |
+| `avg_weekly_usage_hours` | Promedio de uso semanal | `float64` | Continua | Horas por semana |
+| `support_tickets` | Cantidad acumulada de tickets de soporte | `int8` | Discreta | Tickets |
+| `payment_failures` | Cantidad de fallos de pago | `int8` | Discreta | Fallos |
+| `tenure_months` | Antigüedad reportada de la suscripción | `int8` | Discreta | Meses |
+| `last_login_days_ago` | Días desde el último inicio de sesión | `int8` | Discreta | Días |
+| `churn` | Indicador de cancelación | `int8` | Nominal binaria | 0 = no, 1 = sí |
+| `usage_group` | Grupo ordinal de uso semanal | `category` | Ordinal | Categoría |
+| `tickets_group` | Grupo ordinal de cantidad de tickets | `category` | Ordinal | Categoría |
+| `payment_group` | Grupo ordinal de fallos de pago | `category` | Ordinal | Categoría |
+| `recency_group` | Grupo ordinal de días desde el último inicio | `category` | Ordinal | Categoría |
+| `flag_low_usage` | Indicador de uso bajo | `int8` | Nominal binaria | 0/1 |
+| `flag_many_tickets` | Indicador de muchos tickets | `int8` | Nominal binaria | 0/1 |
+| `flag_payment_failures` | Indicador de fallos de pago | `int8` | Nominal binaria | 0/1 |
+| `flag_inactive` | Indicador de inactividad | `int8` | Nominal binaria | 0/1 |
+| `risk_flags` | Cantidad de indicadores de riesgo activados | `int8` | Discreta | Indicadores |
+| `risk_level` | Nivel ordinal de riesgo construido | `category` | Ordinal | Categoría |
+
+### Telco
+
+| Variable | Descripción | Tipo Pandas | Tipo estadístico | Unidad |
+|---|---|---|---|---|
+| `customer_id` | Identificador del cliente | `str` | Nominal | Identificador |
+| `state` | Estado asociado al cliente | `category` | Nominal | Código de estado |
+| `account_length` | Antigüedad reportada de la cuenta | `int16` | Discreta | Unidad original no documentada |
+| `area_code` | Código de área telefónica | `category` | Nominal | Código |
+| `international_plan` | Indicador de plan internacional | `int8` | Nominal binaria | 0/1 |
+| `voice_mail_plan` | Indicador de plan de buzón de voz | `int8` | Nominal binaria | 0/1 |
+| `number_vmail_messages` | Cantidad de mensajes de voz | `int16` | Discreta | Mensajes |
+| `total_day_minutes` | Minutos de uso diurno | `float64` | Continua | Minutos |
+| `total_day_calls` | Llamadas diurnas | `int16` | Discreta | Llamadas |
+| `total_eve_minutes` | Minutos de uso vespertino | `float64` | Continua | Minutos |
+| `total_eve_calls` | Llamadas vespertinas | `int16` | Discreta | Llamadas |
+| `total_night_minutes` | Minutos de uso nocturno | `float64` | Continua | Minutos |
+| `total_night_calls` | Llamadas nocturnas | `int16` | Discreta | Llamadas |
+| `total_intl_minutes` | Minutos de uso internacional | `float64` | Continua | Minutos |
+| `total_intl_calls` | Llamadas internacionales | `int16` | Discreta | Llamadas |
+| `number_customer_service_calls` | Llamadas al servicio al cliente | `int8` | Discreta | Llamadas |
+| `churn` | Indicador de cancelación | `int8` | Nominal binaria | 0 = no, 1 = sí |
+| `service_calls_group` | Grupo ordinal de llamadas al servicio | `category` | Ordinal | Categoría |
+| `day_usage_group` | Grupo ordinal de minutos diurnos | `category` | Ordinal | Categoría |
+| `flag_intl_plan` | Indicador de plan internacional | `int8` | Nominal binaria | 0/1 |
+| `flag_many_calls` | Indicador de muchas llamadas al servicio | `int8` | Nominal binaria | 0/1 |
+| `flag_high_day_usage` | Indicador de uso diurno alto | `int8` | Nominal binaria | 0/1 |
+| `risk_flags` | Cantidad de indicadores de riesgo activados | `int8` | Discreta | Indicadores |
+| `risk_level` | Nivel ordinal de riesgo construido | `category` | Ordinal | Categoría |
+| `total_minutes` | Suma de minutos de todas las franjas | `float64` | Continua | Minutos |
+| `total_calls` | Suma de llamadas de todas las franjas | `int16` | Discreta | Llamadas |
+| `total_charge` | Cargo total derivado | `float64` | Continua | Unidad monetaria no documentada |
+| `zero_day_usage` | Indicador de cero minutos diurnos | `int8` | Nominal binaria | 0/1 |
 
 ## 5. Metodología
 
@@ -92,17 +137,29 @@ El último inicio de sesión tiene promedio de 30 días, mediana de 30 días y r
 
 La tasa de cancelación con 2 a 5 fallos de pago fue **66,1 %**, frente a **39,9 %** con 0 a 1 fallos.
 
-### 6.5 Telco
+### 6.5 Relación entre uso y recencia
+
+![Relación entre uso y recencia](figures/subscription_usage_vs_recency_scatter.png)
+
+**Figura 5.** El diagrama de dispersión compara uso semanal y días desde el último inicio de sesión. La correlación entre ambas variables fue -0.002, prácticamente nula en estos datos.
+
+### 6.6 Telco
 
 ![Churn por llamadas](figures/telco_service_calls_churn_bars.png)
 
-**Figura 5.** El grupo con 4 o más llamadas al servicio al cliente registró 50,7 % de churn frente a 10,9 % y 11,0 % en los grupos con menos llamadas.
+**Figura 6.** El grupo con 4 o más llamadas al servicio al cliente registró 50,7 % de churn frente a 10,9 % y 11,0 % en los grupos con menos llamadas.
+
+![Churn por uso diurno](figures/telco_day_usage_churn_bars.png)
+
+**Figura 7.** El grupo de uso diurno alto registró 48,9 % de churn, frente a 11,9 % en uso bajo y 9,4 % en uso medio.
 
 ![Minutos diurnos](figures/telco_day_minutes_boxplot.png)
 
-**Figura 6.** La distribución de minutos diurnos difiere según el estado de churn. La correlación descriptiva entre minutos diurnos y churn fue 0.215. La tasa de cancelación fue 48,9 % en el grupo de uso diurno alto, frente a 11,9 % y 9,4 % en bajo y medio.
+**Figura 8.** La distribución de minutos diurnos difiere según el estado de churn. La correlación descriptiva entre minutos diurnos y churn fue 0.215.
 
-Las correlaciones observadas fueron: uso semanal-suscripción y churn -0.104; llamadas de soporte y churn 0.221; minutos diurnos y churn 0.215. Estas magnitudes muestran asociación en los datos, no causalidad ni capacidad predictiva probada.
+El rango intercuartílico identificó 25 posibles valores atípicos en `total_day_minutes` y 335 observaciones por encima del límite superior en llamadas a servicio. No se eliminaron: las llamadas altas corresponden al grupo de 4 o más llamadas y son potencialmente informativas para churn. En las cuatro variables cuantitativas principales de suscripción no se detectaron valores fuera de límites IQR (avg_weekly_usage_hours: 0, last_login_days_ago: 0, support_tickets: 0, payment_failures: 0).
+
+Las correlaciones observadas fueron: uso semanal-suscripción y churn -0.104; llamadas de soporte y churn en Telco 0.221; minutos diurnos y churn 0.215; uso semanal y recencia -0.002. Estas magnitudes muestran asociaciones en los datos, no causalidad ni capacidad predictiva probada.
 
 ## 7. Respuesta a la pregunta analítica y hallazgos clave
 
@@ -135,12 +192,16 @@ Las correlaciones observadas fueron: uso semanal-suscripción y churn -0.104; ll
 
 ## 10. Referencias
 
-OpenAI. (2026). *Copilot SDK en VS Code* [Asistente de inteligencia artificial]. Uso interno del proyecto. (Completar versión o modelo exacto utilizado).
+GitHub. (2026). *GitHub Copilot en Visual Studio Code* [Asistente de inteligencia artificial]. https://github.com/features/copilot
+
+Los modelos mostrados durante las interacciones de esta sesión fueron `mai-code-2-flash` y `gpt-6-luna`. La bitácora distingue los mensajes literales disponibles de los prompts de ejemplo que todavía no se han enviado.
 
 Pandas development team. (2026). *Pandas documentation*. https://pandas.pydata.org/docs/
 
 Matplotlib development team. (2026). *Matplotlib documentation*. https://matplotlib.org/stable/
 
-Dataset de suscripción SaaS sintético. `customer_subscription_churn_usage_patterns.csv`, incluido en el repositorio del proyecto.
+Joshi, J. (2026, 27 de enero). *Customer Subscription Churn and Usage Patterns* [Conjunto de datos]. Kaggle. https://www.kaggle.com/datasets/jayjoshi37/customer-subscription-churn-and-usage-patterns
 
-Dataset Telco. `churn.csv`, incluido en el repositorio del proyecto.
+mustafaoz158. (2025, 12 de marzo). *Telco Customer Churn Prediction* [Kaggle Notebook]. Kaggle. https://www.kaggle.com/code/mustafaoz158/telco-customer-churn-prediction
+
+**Nota sobre procedencia:** la página de Kaggle de suscripción describe el dataset como sintético y muestra a Jaykumar Joshi como creador. La referencia de Telco es un notebook de Kaggle que declara usar “Telco Customer Churn”; no se encontró una ficha específica del dataset original asociada al archivo local.

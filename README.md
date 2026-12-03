@@ -26,8 +26,8 @@ Proyecto individual de ciencia de datos (SENA, Tecnólogo en Análisis y Desarro
 
 | Dataset | Archivo | Filas | Columnas | Fuente |
 |---|---|---|---|---|
-| Suscripción (SaaS, sintético) | `data/raw/customer_subscription_churn_usage_patterns.csv` | 2.800 | 10 | Google Dataset Search |
-| Telco (telecomunicaciones) | `data/raw/churn.csv` | 4.250 | 21 | Kaggle / BigQuery |
+| Suscripción (SaaS, sintético) | `data/raw/customer_subscription_churn_usage_patterns.csv` | 2.800 | 10 | [Kaggle: Customer Subscription Churn and Usage Patterns](https://www.kaggle.com/datasets/jayjoshi37/customer-subscription-churn-and-usage-patterns) |
+| Telco (telecomunicaciones) | `data/raw/churn.csv` | 4.250 | 21 | [Kaggle Notebook: Telco Customer Churn Prediction](https://www.kaggle.com/code/mustafaoz158/telco-customer-churn-prediction) |
 
 Los archivos originales se conservan **sin modificar** en `data/raw/`.
 
@@ -36,6 +36,7 @@ Los archivos originales se conservan **sin modificar** en `data/raw/`.
 ```
 proyecto-churn/
 ├── README.md
+├── prompts.md                # bitácora de prompts EV09
 ├── .gitignore
 ├── requirements.txt
 ├── data/
@@ -47,8 +48,12 @@ proyecto-churn/
 │   └── analytical_report.ipynb   # análisis EV09 y visualizaciones
 ├── docs/
 │   └── sustentacion_EV09.md      # guion de preparación
+├── scripts/
+│   ├── generate_ev09_outputs.py  # genera cuaderno, diccionario e informe
+│   └── generate_presentation.py  # genera las diapositivas
 └── reports/
     ├── data_quality.md           # informe del diagnóstico (actividad anterior)
+    ├── data_dictionary.md        # diccionario completo de datos EV09
     ├── analytical_report.md      # informe analítico EV09
     ├── analytical_report.pdf     # versión PDF del informe
     ├── EV09_sustentacion.pptx    # presentación de sustentación
@@ -65,9 +70,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Después abre `notebooks/analytical_report.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno lee `data/processed/` y genera análisis y resultados reproducibles. Para regenerar los artefactos EV09 también puede ejecutarse `python scripts/generate_ev09_outputs.py`.
+Después abre `notebooks/analytical_report.ipynb` en VS Code, elige el kernel `.venv` y ejecuta **Run All**. El cuaderno carga los Parquet procesados, calcula resultados y exporta ocho visualizaciones a `reports/figures/`. Para regenerar el cuaderno, diccionario, informe Markdown y PDF con figuras incrustadas, ejecuta `python scripts/generate_ev09_outputs.py`. Para regenerar las diapositivas, ejecuta `python scripts/generate_presentation.py`.
 
-El informe detallado está en [reports/analytical_report.md](reports/analytical_report.md), su PDF en [reports/analytical_report.pdf](reports/analytical_report.pdf), la presentación en [reports/EV09_sustentacion.pptx](reports/EV09_sustentacion.pptx) y la bitácora de prompts en [prompts.md](prompts.md).
+El informe detallado está en [reports/analytical_report.md](reports/analytical_report.md), su PDF en [reports/analytical_report.pdf](reports/analytical_report.pdf), el diccionario en [reports/data_dictionary.md](reports/data_dictionary.md), la presentación en [reports/EV09_sustentacion.pptx](reports/EV09_sustentacion.pptx) y la bitácora de prompts en [prompts.md](prompts.md).
 
 ## Transformaciones realizadas
 
